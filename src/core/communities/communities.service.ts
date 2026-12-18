@@ -1,4 +1,3 @@
-
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -11,8 +10,8 @@ import {
 } from './schemas/membership.schema';
 
 import { CreateCommunityDto } from './dto/create-community.dto';
-import { CreateMembershipDto } from './dto/create-membership.dto';
 import { UsersService } from '../users/users.service';
+import { UpdateCommunityDto } from './dto/update-community.dto';
 
 @Injectable()
 export class CommunitiesService {
@@ -46,8 +45,11 @@ export class CommunitiesService {
     return community;
   }
 
-  async create(data: CreateCommunityDto): Promise<CommunityDocument> {
-    await this.usersService.findOne(data.userId);
+  async create(
+    data: CreateCommunityDto,
+    userId: string,
+  ): Promise<CommunityDocument> {
+    await this.usersService.findOne(userId);
 
     const slug = data.name
       .toLowerCase()
@@ -60,13 +62,13 @@ export class CommunitiesService {
       description: data.description,
       type: data.type,
       slug,
-      createdBy: new Types.ObjectId(data.userId),
+      createdBy: new Types.ObjectId(userId),
     });
 
     await community.save();
 
     await this.membershipModel.create({
-      userId: new Types.ObjectId(data.userId),
+      userId: new Types.ObjectId(userId),
       communityId: community._id,
       role: MembershipRole.ADMIN,
     });
@@ -76,7 +78,7 @@ export class CommunitiesService {
 
   async addMember(
     communityId: string,
-    data: CreateMembershipDto,
+    userId: string,
   ): Promise<MembershipDocument> {
     const community = await this.communityModel
       .findById(communityId)
@@ -88,12 +90,43 @@ export class CommunitiesService {
       );
     }
 
-    await this.usersService.findOne(data.userId);
+    await this.usersService.findOne(userId);
 
     return this.membershipModel.create({
-      userId: new Types.ObjectId(data.userId),
+      userId: new Types.ObjectId(userId),
       communityId: community._id,
       role: MembershipRole.MEMBER,
     });
+  }
+
+    async update(
+    id: string,
+    data: UpdateCommunityDto,
+  ): Promise<CommunityDocument> {
+    const community = await this.communityModel.findById(id).exec();
+
+    if (!community) {
+      throw new NotFoundException(`Community with ID ${id} not found`);
+    }
+
+    if (data.name !== undefined) {
+      community.name = data.name;
+
+      community.slug = data.name
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+    }
+
+    if (data.description !== undefined) {
+      community.description = data.description;
+    }
+
+    if (data.type !== undefined) {
+      community.type = data.type;
+    }
+
+    return community.save();
   }
 }

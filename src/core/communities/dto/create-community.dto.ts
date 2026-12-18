@@ -1,6 +1,4 @@
-
 import {
-  IsMongoId,
   IsNotEmpty,
   IsString,
   MinLength,
@@ -19,7 +17,4 @@ export class CreateCommunityDto {
   @IsString()
   @IsNotEmpty()
   type: string;
-
-  @IsMongoId()
-  userId: string;
 }

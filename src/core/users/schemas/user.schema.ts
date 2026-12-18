@@ -31,6 +31,12 @@ export class User {
 
   @Prop({ type: [String], default: [] })
   skills: string[];
+
+  @Prop({ required: true, select: false })
+  passwordHash: string;
+
+  @Prop({ default: null, select: false })
+  refreshTokenHash: string | null;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

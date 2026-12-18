@@ -1,9 +1,9 @@
-
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
 import { CommunitiesController } from './communities.controller';
 import { CommunitiesService } from './communities.service';
+import { CommunityRolesGuard } from './guards/community-roles.guard';
 import { UsersModule } from '../users/users.module';
 
 import {
@@ -25,7 +25,7 @@ import {
     ]),
   ],
   controllers: [CommunitiesController],
-  providers: [CommunitiesService],
+  providers: [CommunitiesService, CommunityRolesGuard],
   exports: [CommunitiesService],
 })
 export class CommunitiesModule {}
